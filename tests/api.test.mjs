@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { createServer, get } from 'node:http'
 import { after, before, test } from 'node:test'
 import next from 'next'
+import { createRequire } from 'node:module'
 
 const owner = '14ed201d-c89d-42cf-923e-53088554aa23'
 const setId = '899b3e8f-ded6-4b19-af39-9ac04d189b65'
@@ -18,6 +19,7 @@ const cards = [
 ]
 const calls = []
 let failCards = false
+let rewardMode = 'normal'
 let app, server, base
 
 const stub = createServer(async (req, res) => {
@@ -44,6 +46,18 @@ const stub = createServer(async (req, res) => {
   }
   const resource = url.pathname.split('/').pop()
   calls.push({ resource, bearer, payload, method: req.method, query: url.searchParams })
+  if (resource === 'zhenda_reward_days') {
+    if (rewardMode === 'missing') return send({ code: 'PGRST202' }, 404)
+    if (rewardMode === 'error') return send({ code: 'XX000' }, 400)
+    const zone = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Ho_Chi_Minh'})
+    return send([0,1,2,4,5,6,7,8,9,10].map(offset => ({
+      date:zone.format(new Date(Date.now()-offset*86400000)),xp:10,reviewed:offset===1,
+    })))
+  }
+  if (resource === 'study_progress' && req.method === 'GET' && rewardMode === 'missing') {
+    assert.equal(url.searchParams.get('user_id'),'eq.'+owner)
+    return send([{card_id:cardId,correct_count:1,incorrect_count:0,last_reviewed:new Date().toISOString()}])
+  }
   if (resource === 'sets') {
     const set = { id: setId, owner_id: owner, title: 'Demo', updated_at: version }
     if (url.searchParams.get('id') === 'eq.' + otherId) return send([])
@@ -197,6 +211,43 @@ test('edits preserve card IDs and failed writes do not remove original cards', a
     assert.doesNotMatch(error.error, /private details/)
     assert.ok(!calls.slice(start).some(c => c.method === 'DELETE' || c.payload?.is_public))
   } finally { failCards = false }
+})
+
+test('personal rewards agree over web and Android, retain best run and isolate sessions', async () => {
+  const native = await call('rewards','GET',undefined,{...auth,'X-Study-User':owner})
+  assert.deepEqual(native,await call('rewards','GET',undefined,{cookie}))
+  assert.deepEqual([native.level,native.xp,native.next,native.current,native.best,native.active],[5,100,150,3,7,true])
+  assert.equal(native.history.length,7)
+  assert.ok(native.badges.every(b=>b.earned))
+  await call('rewards','GET',undefined,{},401)
+  await call('rewards','GET',undefined,{...auth,'X-Study-User':otherId},409)
+  try {
+    rewardMode = 'missing'
+    const preview = await call('rewards')
+    assert.equal(preview.xp,5)
+    assert.match(preview.note,/Tạm tính/)
+    rewardMode = 'error'
+    await call('rewards','GET',undefined,auth,500)
+  } finally { rewardMode = 'normal' }
+})
+
+if (process.env.ZHENDA_WEB_TEST) test('dashboard displays private rewards at phone and desktop widths', async () => {
+  const {chromium} = createRequire(import.meta.url)(process.env.ZHENDA_WEB_TEST)
+  const browser = await chromium.launch({executablePath:process.env.ZHENDA_BROWSER,headless:true})
+  try {
+    for (const width of [360,1280]) {
+      const page = await browser.newPage({viewport:{width,height:850},colorScheme:width===360?'dark':'light'})
+      await page.context().addCookies([{name:'sb-127-auth-token',value:cookie.slice(cookie.indexOf('=')+1),url:base}])
+      await page.goto(base+'/dashboard',{timeout:90000,waitUntil:'domcontentloaded'})
+      const panel = page.getByRole('region',{name:'Thành tích học tập'})
+      await panel.getByText('Chuỗi 3 ngày').click({timeout:60000})
+      await panel.getByText('Bảy ngày liên tiếp').waitFor()
+      assert.match(await panel.innerText(),/Cấp 5 · 100 XP/)
+      assert.doesNotMatch(await panel.innerText(),/\d+\s*\/\s*\d+ câu|câu liên tiếp/)
+      assert.ok(await panel.evaluate(el=>el.getBoundingClientRect().right<=window.innerWidth && el.scrollWidth<=el.clientWidth+1))
+      await page.close()
+    }
+  } finally {await browser.close()}
 })
 
 test('folder and progress writes ignore supplied ownership, reject mismatched cards', async () => {

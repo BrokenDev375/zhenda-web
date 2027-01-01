@@ -20,7 +20,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Brain, ArrowLeft, CheckCircle2, XCircle, RotateCcw, Trophy, Sparkles, ArrowRight, Volume2, Layers, Flame, Languages } from 'lucide-react'
+import { Brain, ArrowLeft, CheckCircle2, XCircle, RotateCcw, Trophy, Sparkles, ArrowRight, Volume2, Layers, Languages } from 'lucide-react'
 import { canUseStudyShortcut } from '@/lib/quiz/keyboard-shortcuts'
 
 export default function LearnModePage({
@@ -46,12 +46,8 @@ export default function LearnModePage({
   const [isCorrect, setIsCorrect] = useState(false)
 
   // Round & Milestone Tracking
-  const [roundNumber, setRoundNumber] = useState(1)
   const [showRoundSummary, setShowRoundSummary] = useState(false)
-  const [roundMasteredCount, setRoundMasteredCount] = useState(0)
-  const [roundLearningCount, setRoundLearningCount] = useState(0)
   const [isFullyMastered, setIsFullyMastered] = useState(false)
-  const [streak, setStreak] = useState(0)
   const [loading, setLoading] = useState(true)
 
   const writtenInputRef = useRef<HTMLInputElement>(null)
@@ -156,14 +152,11 @@ export default function LearnModePage({
     setIsCorrect(correct)
     setIsAnswered(true)
 
-    // Cập nhật streak & Âm thanh phát âm
     if (correct) {
-      setStreak((s) => s + 1)
       playSuccessChime()
       // Tự động phát âm thuật ngữ khi trả lời đúng
       speakText(currentQ.card.term)
     } else {
-      setStreak(0)
       playRetryBeep()
       // Tự động phát âm thuật ngữ chuẩn khi trả lời SAI để người học nghe lại và sửa sai
       setTimeout(() => {
@@ -216,13 +209,6 @@ export default function LearnModePage({
       const mastered = allCards.filter(
         (c) => progressMap[c.id]?.level === 'mastered'
       ).length
-      const learning = allCards.filter(
-        (c) => progressMap[c.id]?.level === 'learning'
-      ).length
-
-      setRoundMasteredCount(mastered)
-      setRoundLearningCount(learning)
-
       if (mastered === allCards.length) {
         setIsFullyMastered(true)
       } else {
@@ -235,7 +221,6 @@ export default function LearnModePage({
   const startNextRound = async () => {
     setLoading(true)
     setShowRoundSummary(false)
-    setRoundNumber((r) => r + 1)
 
     // Sinh batch câu hỏi mới thích ứng dựa trên trạng thái mới nhất
     const nextBatch = await learnBatch(setId, allCards, progressMap)
@@ -272,8 +257,6 @@ export default function LearnModePage({
       }
     })
     setProgressMap(initialMap)
-    setRoundNumber(1)
-    setStreak(0)
     setIsFullyMastered(false)
     setShowRoundSummary(false)
 
@@ -359,19 +342,6 @@ export default function LearnModePage({
     )
   }
 
-  // Tính toán số liệu thống kê Mastery
-  const masteredCount = allCards.filter(
-    (c) => progressMap[c.id]?.level === 'mastered'
-  ).length
-  const learningCount = allCards.filter(
-    (c) => progressMap[c.id]?.level === 'learning'
-  ).length
-  const newCount = allCards.length - masteredCount - learningCount
-
-  const masteredPercent = Math.round((masteredCount / allCards.length) * 100)
-  const learningPercent = Math.round((learningCount / allCards.length) * 100)
-  const newPercent = 100 - masteredPercent - learningPercent
-
   // =========================================================================
   // MÀN HÌNH 1: HOÀN THÀNH 100% THÀNH THẠO (100% MASTERY CELEBRATION)
   // =========================================================================
@@ -385,30 +355,8 @@ export default function LearnModePage({
 
           <div className="space-y-2">
             <h1 className="text-3xl font-extrabold tracking-tight">
-              Xuất sắc! Bạn đã làm chủ 100% bộ thẻ! 🎉
+              Bạn đã thuộc cả bộ thẻ!
             </h1>
-            <p className="text-muted-foreground">
-              Toàn bộ <span className="font-semibold text-foreground">{allCards.length} từ vựng</span> đã đạt cấp độ{' '}
-              <span className="font-semibold text-emerald-600 dark:text-emerald-400">Thành thạo (Mastered)</span> qua nhiều dạng câu hỏi đa chiều.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-3 gap-3 p-4 bg-muted/40 rounded-2xl border border-border/60">
-            <div className="p-3 bg-card rounded-xl border border-border/40">
-              <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{allCards.length}</div>
-              <div className="text-xs text-muted-foreground">Đã thuộc vĩnh viễn</div>
-            </div>
-            <div className="p-3 bg-card rounded-xl border border-border/40">
-              <div className="text-2xl font-bold text-brand-600 dark:text-brand-400">{roundNumber}</div>
-              <div className="text-xs text-muted-foreground">Vòng học đã vượt qua</div>
-            </div>
-            <div className="p-3 bg-card rounded-xl border border-border/40">
-              <div className="text-2xl font-bold text-amber-500 flex items-center justify-center gap-1">
-                <Flame className="size-5 fill-amber-500" />
-                {streak}
-              </div>
-              <div className="text-xs text-muted-foreground">Chuỗi đúng kỷ lục</div>
-            </div>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
@@ -453,42 +401,10 @@ export default function LearnModePage({
           </div>
 
           <div className="space-y-1">
-            <h2 className="text-2xl font-bold">Hoàn thành Vòng {roundNumber}! 👏</h2>
+            <h2 className="text-2xl font-bold">Hoàn thành lượt học!</h2>
             <p className="text-sm text-muted-foreground">
               Tiếp tục giữ vững phong độ! Bộ não của bạn đang dần ghi nhớ sâu các từ vựng.
             </p>
-          </div>
-
-          {/* Thanh tiến độ đa màu */}
-          <div className="space-y-2">
-            <div className="h-3 w-full bg-muted rounded-full overflow-hidden flex">
-              <div
-                style={{ width: `${masteredPercent}%` }}
-                className="bg-emerald-500 transition-all duration-500"
-                title={`Đã thuộc: ${masteredCount}`}
-              />
-              <div
-                style={{ width: `${learningPercent}%` }}
-                className="bg-amber-500 transition-all duration-500"
-                title={`Đang học: ${learningCount}`}
-              />
-              <div
-                style={{ width: `${newPercent}%` }}
-                className="bg-slate-300 dark:bg-slate-700 transition-all duration-500"
-                title={`Chưa học: ${newCount}`}
-              />
-            </div>
-            <div className="flex justify-between text-xs text-muted-foreground pt-1">
-              <span className="flex items-center gap-1.5 font-medium text-emerald-600 dark:text-emerald-400">
-                <span className="size-2 rounded-full bg-emerald-500" /> Đã thuộc: {roundMasteredCount} / {allCards.length} ({masteredPercent}%)
-              </span>
-              <span className="flex items-center gap-1.5 font-medium text-amber-500">
-                <span className="size-2 rounded-full bg-amber-500" /> Đang học: {roundLearningCount}
-              </span>
-              <span className="flex items-center gap-1.5 font-medium">
-                <span className="size-2 rounded-full bg-slate-400" /> Còn lại: {allCards.length - roundMasteredCount - roundLearningCount}
-              </span>
-            </div>
           </div>
 
           <div className="pt-2">
@@ -497,7 +413,7 @@ export default function LearnModePage({
               onClick={startNextRound}
               className="w-full h-12 text-base font-semibold zhenda-action text-white shadow-lg shadow-brand-500/25 gap-2"
             >
-              Tiếp tục Vòng {roundNumber + 1} <ArrowRight className="size-5" />
+              Học tiếp <ArrowRight className="size-5" />
             </Button>
           </div>
         </Card>
@@ -578,7 +494,7 @@ export default function LearnModePage({
 
   return (
     <div className="container max-w-3xl mx-auto py-6 px-4 space-y-6">
-      {/* Header & Thanh tiến độ 3 màu */}
+      {/* Điều khiển học */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <Link
@@ -604,54 +520,6 @@ export default function LearnModePage({
                 {showPinyin ? 'Pinyin: BẬT' : 'Pinyin: TẮT'}
               </Button>
             )}
-
-            <Badge variant="outline" className="text-xs font-semibold px-2.5 py-1 gap-1.5 border-brand-500/30 text-brand-600 dark:text-brand-400 bg-brand-500/5">
-              <Layers className="size-3.5" /> Vòng {roundNumber}
-            </Badge>
-
-            {streak > 1 && (
-              <Badge className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30 gap-1 animate-pulse">
-                <Flame className="size-3.5 fill-amber-500" /> {streak} liên tiếp
-              </Badge>
-            )}
-          </div>
-        </div>
-
-        {/* Thanh tiến độ Mastery 3 màu */}
-        <div className="space-y-1.5">
-          <div className="h-2.5 w-full bg-muted/80 rounded-full overflow-hidden flex shadow-inner">
-            <div
-              style={{ width: `${masteredPercent}%` }}
-              className="bg-emerald-500 transition-all duration-300"
-              title={`Đã thuộc: ${masteredCount}`}
-            />
-            <div
-              style={{ width: `${learningPercent}%` }}
-              className="bg-amber-500 transition-all duration-300"
-              title={`Đang học: ${learningCount}`}
-            />
-            <div
-              style={{ width: `${newPercent}%` }}
-              className="bg-slate-300 dark:bg-slate-700 transition-all duration-300"
-              title={`Chưa học: ${newCount}`}
-            />
-          </div>
-
-          <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
-            <div className="flex items-center gap-3">
-              <span className="flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
-                <span className="size-1.5 rounded-full bg-emerald-500" /> Thuộc: {masteredCount}
-              </span>
-              <span className="flex items-center gap-1 font-medium text-amber-500">
-                <span className="size-1.5 rounded-full bg-amber-500" /> Đang học: {learningCount}
-              </span>
-              <span className="flex items-center gap-1 font-medium">
-                <span className="size-1.5 rounded-full bg-slate-400" /> Mới: {newCount}
-              </span>
-            </div>
-            <span className="font-semibold text-foreground">
-              Câu {currentIndex + 1} / {currentQueue.length} (Vòng {roundNumber})
-            </span>
           </div>
         </div>
       </div>

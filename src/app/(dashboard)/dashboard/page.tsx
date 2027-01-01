@@ -13,6 +13,7 @@ import {
   getFolderColorStyle,
 } from '@/lib/folders/folder-service'
 import FolderModal from '@/components/folders/FolderModal'
+import StudyRewards from '@/components/StudyRewards'
 import AddToFolderModal from '@/components/folders/AddToFolderModal'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -229,6 +230,7 @@ export default function DashboardPage() {
         </div>
       )}
 
+      {user && <StudyRewards key={user.id} user={user.id} />}
       {/* Stats Summary Cards */}
       <div className="library-stats grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="border-border/80 bg-card/60">

@@ -85,6 +85,9 @@ export default function PrivacyPage() {
                   Lưu học phần (tên, mô tả, chế độ công khai/riêng tư), thẻ từ vựng (thuật ngữ, định nghĩa, phiên âm, câu ví dụ, liên kết ảnh nếu bạn thêm), thư mục, tiến độ chế độ Học (Learn) và vị trí đang học.
                 </li>
                 <li>
+                  Zhenda dùng tiến độ Học để tính XP, cấp độ, chuỗi ngày và huy hiệu riêng của bạn. Khi lịch sử thành tích được bật, mã thẻ và ngày ghi nhận được lưu theo tài khoản để tránh cộng trùng. Xóa học phần vẫn giữ thành tích đã nhận. Xóa tài khoản sẽ xóa cả lịch sử này. Lịch nhắc học trên Android được lưu riêng trên máy.
+                </li>
+                <li>
                   <strong>Học phần Riêng tư:</strong> Chỉ tài khoản chủ sở hữu xem và chỉnh sửa được; khách và tài khoản khác không thể truy cập.
                 </li>
                 <li>

@@ -3,12 +3,12 @@
   "channel": "release",
   "available": true,
   "applicationId": "com.yuban.selflingo",
-  "versionCode": 26,
-  "versionName": "0.19.0",
+  "versionCode": 27,
+  "versionName": "0.20.0",
   "minSupportedVersion": 0,
   "minSdk": 26,
-  "apkUrl": "https://zhenda-app.vercel.app/android/releases/0.19.0/Zhenda-0.19.0.apk",
-  "sha256": "5a3b356233c89af23cb0c67d9bf899854c5ac0f6c07cb5ce30278c3f1fa1c2bb",
-  "sizeBytes": 3047921,
-  "notes": "- Vào Cá nhân → Hỗ trợ và quyền riêng tư để xem cách báo lỗi và hướng dẫn sử dụng.\n- Xem thông tin về dữ liệu học, quyền riêng tư và cách dọn bản tải ngoại tuyến.\n- Mở hướng dẫn xóa tài khoản trong trình duyệt để kiểm tra tình trạng tiếp nhận yêu cầu. Cập nhật từ bản phát hành 0.18.0 không cần gỡ ứng dụng."
+  "apkUrl": "https://zhenda-app.vercel.app/android/releases/0.20.0/Zhenda-0.20.0.apk",
+  "sha256": "ed25cb520b7c9b36f1fd20f73ac1705566616004c9eeccc780e3516dc5c0849f",
+  "sizeBytes": 3406719,
+  "notes": "- Mở Thư viện hoặc Cá nhân để xem XP, cấp độ, chuỗi ngày học và huy hiệu dùng chung với bản web.\n- Giao diện Học gọn hơn, bỏ bộ đếm câu và chuỗi trả lời đúng.\n- Có thể bật nhắc học ngoại tuyến trong Cá nhân. Cập nhật trực tiếp từ bản phát hành trước để giữ dữ liệu."
 }
